@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustGuard — Audio Scam Detector</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #060d1a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    width: 100%;
+    max-width: 620px;
+  }
+  .logo {
+    width: 42px; height: 42px;
+    background: #2563eb;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .brand { font-size: 18px; font-weight: 700; color: #f1f5f9; letter-spacing: 0.01em; }
+  .tagline { font-size: 12px; color: #475569; font-family: 'Courier New', monospace; }
+
+  /* ── Card ── */
+  .card {
+    width: 100%; max-width: 620px;
+    background: #0d1525;
+    border: 1px solid #1e3a5f;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Drop zone ── */
+  .dropzone {
+    border: 1.5px dashed #1e3a5f;
+    border-radius: 14px;
+    background: #080f1e;
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .dropzone:hover { border-color: #3b82f6; }
+  .dropzone.dragover { border-color: #3b82f6; background: #0d1e35; }
+
+  .upload-icon-wrap {
+    width: 54px; height: 54px;
+    background: #111c30;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .upload-icon-wrap svg { width: 26px; height: 26px; }
+
+  .drop-title { font-size: 15px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+  .drop-sub { font-size: 13px; color: #475569; }
+  .drop-sub a { color: #3b82f6; text-decoration: none; border-bottom: 1px solid #3b82f655; cursor: pointer; }
+
+  #fileInput { display: none; }
+
+  /* ── Selected file info ── */
+  .file-info {
+    display: none;
+    background: #080f1e;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    align-items: center;
+    gap: 12px;
+  }
+  .file-info.visible { display: flex; }
+  .file-icon {
+    width: 38px; height: 38px;
+    background: #111c30;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .file-icon svg { width: 18px; height: 18px; }
+  .file-meta { flex: 1; min-width: 0; }
+  .file-name { font-size: 13px; font-weight: 600; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-size: 11px; color: #475569; font-family: 'Courier New', monospace; margin-top: 2px; }
+  .file-remove {
+    background: none; border: none; color: #475569; cursor: pointer;
+    font-size: 16px; padding: 4px; line-height: 1;
+    transition: color 0.2s;
+  }
+  .file-remove:hover { color: #f87171; }
+
+  /* ── Audio player ── */
+  .player-wrap {
+    display: none;
+    background: #080f1e;
+    border: 1px solid #1e3a5f;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .player-wrap.visible { display: block; }
+  .player-label {
+    font-size: 11px; color: #475569;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Custom audio player */
+  .audio-controls { display: flex; align-items: center; gap: 12px; }
+  .play-btn {
+    width: 36px; height: 36px;
+    background: #2563eb;
+    border: none; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .play-btn:hover { background: #1d4ed8; }
+  .play-btn:active { transform: scale(0.95); }
+  .play-btn svg { width: 14px; height: 14px; }
+
+  .progress-wrap { flex: 1; }
+  .progress-bar-bg {
+    width: 100%; height: 4px;
+    background: #1e3a5f;
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+    margin-bottom: 6px;
+  }
+  .progress-bar-fill {
+    height: 4px; width: 0%;
+    background: #3b82f6;
+    border-radius: 2px;
+    transition: width 0.1s;
+    pointer-events: none;
+  }
+  .time-row { display: flex; justify-content: space-between; }
+  .time-txt { font-size: 11px; color: #475569; font-family: 'Courier New', monospace; }
+
+  .vol-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .vol-wrap svg { width: 14px; height: 14px; color: #475569; }
+  input[type="range"].vol-slider {
+    width: 60px; height: 4px; accent-color: #3b82f6; cursor: pointer;
+  }
+
+  /* ── Analyze button ── */
+  .btn-analyze {
+    width: 100%;
+    background: #2563eb; color: #fff;
+    border: none; border-radius: 10px;
+    padding: 13px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-analyze:hover { background: #1d4ed8; }
+  .btn-analyze:active { transform: scale(0.98); }
+  .btn-analyze:disabled { background: #1e3a5f; color: #475569; cursor: not-allowed; }
+
+  /* ── Messages ── */
+  .msg-error {
+    margin-top: 14px; padding: 10px 14px;
+    background: #1a0a0a; border: 1px solid #7f1d1d55;
+    border-radius: 8px; color: #f87171; font-size: 13px;
+  }
+  .msg-success {
+    margin-top: 14px; padding: 10px 14px;
+    background: #0a1a10; border: 1px solid #14532d55;
+    border-radius: 8px; color: #4ade80; font-size: 13px;
+  }
+
+  .divider { border: none; border-top: 1px solid #1e293b; margin: 24px 0; }
+
+  /* ── Result ── */
+  .result-status { font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #f1f5f9; }
+
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .badge {
+    font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 7px;
+    letter-spacing: 0.03em; font-family: 'Courier New', monospace;
+  }
+  .badge-score { background: #111c30; color: #60a5fa; border: 1px solid #1e3a5f; }
+  .badge-conf  { background: #111c30; color: #a78bfa; border: 1px solid #2d1f5f; }
+
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .score-card {
+    background: #080f1e; border: 1px solid #1e3a5f;
+    border-radius: 12px; padding: 14px 18px;
+  }
+  .sc-label {
+    font-size: 11px; color: #475569;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .sc-val { font-size: 28px; font-weight: 700; }
+  .val-danger { color: #f87171; }
+  .val-warn   { color: #fbbf24; }
+  .val-safe   { color: #4ade80; }
+  .val-blue   { color: #60a5fa; }
+
+  .transcript-box {
+    background: #080f1e; border: 1px solid #1e3a5f;
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: #94a3b8; line-height: 1.7;
+    margin-bottom: 18px; word-break: break-word;
+  }
+  .section-title {
+    font-size: 11px; color: #475569;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .reason-text { font-size: 14px; color: #94a3b8; line-height: 1.7; margin-bottom: 20px; }
+
+  .actions-list { list-style: none; margin-bottom: 20px; }
+  .actions-list li {
+    font-size: 13px; color: #cbd5e1;
+    padding: 9px 0 9px 18px;
+    border-bottom: 1px solid #1e293b;
+    position: relative; line-height: 1.5;
+  }
+  .actions-list li:last-child { border-bottom: none; }
+  .actions-list li::before {
+    content: ''; position: absolute;
+    left: 0; top: 50%; transform: translateY(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: #3b82f6;
+  }
+
+  .feedback-label { font-size: 12px; color: #475569; font-family: 'Courier New', monospace; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .feedback-row { display: flex; gap: 10px; }
+  .btn-feedback {
+    flex: 1; background: #080f1e;
+    border: 1px solid #1e3a5f; border-radius: 8px;
+    color: #64748b; padding: 9px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-feedback:hover { border-color: #3b82f6; color: #cbd5e1; background: #111c30; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <polyline points="9 12 11 14 15 10"/>
+    </svg>
+  </div>
+  <div>
+    <div class="brand">TrustGuard</div>
+    <div class="tagline">AI Audio Verification System</div>
+  </div>
+</div>
+
+<!-- Main card -->
+<div class="card">
+
+  <form method="POST" enctype="multipart/form-data" id="audioForm">
+
+    <!-- Drop zone -->
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+      <div class="drop-title">Drop an audio file to analyze</div>
+      <div class="drop-sub">or <a onclick="event.stopPropagation(); document.getElementById('fileInput').click()">browse files</a> &mdash; WAV format</div>
+    </div>
+
+    <input type="file" id="fileInput" name="audio" accept=".wav">
+
+    <!-- Selected file info -->
+    <div class="file-info" id="fileInfo">
+      <div class="file-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+      </div>
+      <div class="file-meta">
+        <div class="file-name" id="fileName">—</div>
+        <div class="file-size" id="fileSize">—</div>
+      </div>
+      <button type="button" class="file-remove" onclick="removeFile()" title="Remove">✕</button>
+    </div>
+
+    <!-- Audio player -->
+    <div class="player-wrap" id="playerWrap">
+      <div class="player-label">Preview Audio</div>
+      <audio id="audioEl"></audio>
+      <div class="audio-controls">
+        <button type="button" class="play-btn" id="playBtn" onclick="togglePlay()">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+        </button>
+        <div class="progress-wrap">
+          <div class="progress-bar-bg" id="progressBg" onclick="seekAudio(event)">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="time-row">
+            <span class="time-txt" id="currentTime">0:00</span>
+            <span class="time-txt" id="totalTime">0:00</span>
+          </div>
+        </div>
+        <div class="vol-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <input type="range" class="vol-slider" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-analyze" id="analyzeBtn" disabled>Analyze Audio</button>
+  </form>
+
+  {% if error %}
+  <div class="msg-error">{{ error }}</div>
+  {% endif %}
+
+  {% if feedback_msg %}
+  <div class="msg-success">{{ feedback_msg }}</div>
+  <script>setTimeout(() => { window.location.href = "/"; }, 2000);</script>
+  {% endif %}
+
+  {% if result %}
+  <hr class="divider">
+
+  <div class="result-status">{{ result }}</div>
+
+  <div class="badge-row">
+    <span class="badge badge-score">Score: {{ score }}/100</span>
+    <span class="badge badge-conf">Confidence: {{ confidence }}%</span>
+  </div>
+
+  <div class="score-grid">
+    <div class="score-card">
+      <div class="sc-label">Scam Score</div>
+      <div class="sc-val {% if score >= 70 %}val-danger{% elif score >= 35 %}val-warn{% else %}val-safe{% endif %}">{{ score }}</div>
+    </div>
+    <div class="score-card">
+      <div class="sc-label">Confidence</div>
+      <div class="sc-val val-blue">{{ confidence }}%</div>
+    </div>
+  </div>
+
+  <div class="section-title">Detected Text</div>
+  <div class="transcript-box">{{ user_input }}</div>
+
+  <div class="section-title">Analysis</div>
+  <div class="reason-text">{{ reason }}</div>
+
+  {% if actions %}
+  <div class="section-title">Recommended Actions</div>
+  <ul class="actions-list">
+    {% for a in actions %}
+    <li>{{ a }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="feedback-label">Was this analysis correct?</div>
+  <form action="/feedback" method="POST">
+    <input type="hidden" name="text" value="{{ user_input }}">
+    <input type="hidden" name="result" value="{{ result }}">
+    <input type="hidden" name="confidence" value="{{ confidence }}">
+    <input type="hidden" name="score" value="{{ score }}">
+    <div class="feedback-row">
+      <button class="btn-feedback" name="correct" value="yes">✔ Yes, correct</button>
+      <button class="btn-feedback" name="correct" value="no">✖ No, incorrect</button>
+    </div>
+  </form>
+  {% endif %}
+
+</div>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const dropzone  = document.getElementById('dropzone');
+  const fileInfo  = document.getElementById('fileInfo');
+  const playerWrap = document.getElementById('playerWrap');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const audioEl   = document.getElementById('audioEl');
+  const playBtn   = document.getElementById('playBtn');
+  const playIcon  = document.getElementById('playIcon');
+  const progressFill = document.getElementById('progressFill');
+  const currentTimeEl = document.getElementById('currentTime');
+  const totalTimeEl   = document.getElementById('totalTime');
+
+  // Drag & drop
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('dragover');
+    const dt = new DataTransfer();
+    dt.items.add(e.dataTransfer.files[0]);
+    fileInput.files = dt.files;
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = formatBytes(file.size);
+    fileInfo.classList.add('visible');
+    playerWrap.classList.add('visible');
+    analyzeBtn.disabled = false;
+
+    const url = URL.createObjectURL(file);
+    audioEl.src = url;
+    audioEl.load();
+    audioEl.onloadedmetadata = () => {
+      totalTimeEl.textContent = formatTime(audioEl.duration);
+    };
+  }
+
+  function removeFile() {
+    fileInput.value = '';
+    fileInfo.classList.remove('visible');
+    playerWrap.classList.remove('visible');
+    analyzeBtn.disabled = true;
+    audioEl.pause();
+    audioEl.src = '';
+    progressFill.style.width = '0%';
+    currentTimeEl.textContent = '0:00';
+    totalTimeEl.textContent = '0:00';
+    setPlayIcon(false);
+  }
+
+  function togglePlay() {
+    if (audioEl.paused) {
+      audioEl.play();
+      setPlayIcon(true);
+    } else {
+      audioEl.pause();
+      setPlayIcon(false);
+    }
+  }
+
+  function setPlayIcon(playing) {
+    playIcon.innerHTML = playing
+      ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+      : '<polygon points="5,3 19,12 5,21"/>';
+  }
+
+  audioEl.addEventListener('timeupdate', () => {
+    if (!audioEl.duration) return;
+    const pct = (audioEl.currentTime / audioEl.duration) * 100;
+    progressFill.style.width = pct + '%';
+    currentTimeEl.textContent = formatTime(audioEl.currentTime);
+  });
+
+  audioEl.addEventListener('ended', () => setPlayIcon(false));
+
+  function seekAudio(e) {
+    const bg = document.getElementById('progressBg');
+    const rect = bg.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    audioEl.currentTime = pct * audioEl.duration;
+  }
+
+  function setVolume(v) { audioEl.volume = v; }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, '0');
+    return m + ':' + sec;
+  }
+
+  function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+    return (b/1048576).toFixed(1) + ' MB';
+  }
+</script>
+</body>
+</html>

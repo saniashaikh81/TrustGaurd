@@ -1,0 +1,62 @@
+[
+    {
+        "text": "hey let's meet tomorrow at 5:00 p.m.",
+        "result": "\u2705 Safe Audio",
+        "confidence": 90,
+        "score": 30
+    },
+    {
+        "text": "send otp immediately or your account will be blocked",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "call this number to confirm your delivery and share otp",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "hey let's meet tomorrow at 5:00 p.m.",
+        "result": "\u2705 Safe Audio",
+        "confidence": 90,
+        "score": 30
+    },
+    {
+        "text": "call this number to confirm your delivery and share otp",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "send otp immediately or your account will be blocked",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "hey let's meet tomorrow at 5:00 p.m.",
+        "result": "\u2705 Safe Audio",
+        "confidence": 90,
+        "score": 30
+    },
+    {
+        "text": "send otp immediately or your account will be blocked",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "send otp immediately or your account will be blocked",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "send otp immediately or your account will be blocked",
+        "result": "\ud83d\udea8 Scam Audio Detected",
+        "confidence": 100,
+        "score": 100
+    }
+]

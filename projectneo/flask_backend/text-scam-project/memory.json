@@ -1,0 +1,86 @@
+[
+    {
+        "text": "Urgent! Your bank account has been blocked. Send OTP immediately to verify.",
+        "result": "\ud83d\udea8 Scam Message Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "Your yoga bar oats are delivered kindly prepaid on no:7893256840",
+        "result": "\u26a0\ufe0f Suspicious Message",
+        "confidence": 100,
+        "score": 65
+    },
+    {
+        "text": "You have won a prize in your college competition. Collect it from office.",
+        "result": "\u2705 Safe Message",
+        "confidence": 85,
+        "score": 25
+    },
+    {
+        "text": "Urgent! Your bank account is blocked. Send OTP now.",
+        "result": "\ud83d\udea8 Scam Message Detected",
+        "confidence": 100,
+        "score": 95
+    },
+    {
+        "text": "Mom I'm in trouble, using a friend's phone. Please send money urgently, I will explain later.",
+        "result": "\u26a0\ufe0f Suspicious Message",
+        "confidence": 100,
+        "score": 45
+    },
+    {
+        "text": "Reminder: Your gym membership expires tomorrow. Renew if you wish to continue.",
+        "result": "\u2705 Safe Message",
+        "confidence": 60,
+        "score": 0
+    },
+    {
+        "text": "Urgent! Your bank account has been blocked. Send your OTP immediately to verify.",
+        "result": "\ud83d\udea8 Scam Message Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "Urgent! Your bank account has been blocked. Send your OTP immediately to verify.",
+        "result": "\ud83d\udea8 Scam Message Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "Urgent! Your bank account has been blocked. Verify now by sending your OTP immediately.",
+        "result": "\ud83d\udea8 Scam Message Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "Mom I am in trouble and using a friend's phone. Please send money urgently I will explain later.",
+        "result": "\u26a0\ufe0f Suspicious Message",
+        "confidence": 100,
+        "score": 45
+    },
+    {
+        "text": "You have won first prize in the college hackathon. Please collect your certificate from the office.",
+        "result": "\u2705 Safe Message",
+        "confidence": 85,
+        "score": 25
+    },
+    {
+        "text": "Hello, your bank account has been blocked. Please send your OTP immediately to verify your account.",
+        "result": "\ud83d\udea8 Scam Message Detected",
+        "confidence": 100,
+        "score": 100
+    },
+    {
+        "text": "Hey, I will call you later. Let\u2019s meet tomorrow.",
+        "result": "\u2705 Safe Message",
+        "confidence": 60,
+        "score": 0
+    },
+    {
+        "text": "Your parcel could not be delivered due to address issue. Please call this number to confirm delivery.",
+        "result": "\u26a0\ufe0f Suspicious Message",
+        "confidence": 100,
+        "score": 40
+    }
+]
